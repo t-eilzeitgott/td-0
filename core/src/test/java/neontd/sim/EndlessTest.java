@@ -9,7 +9,7 @@ import neontd.level.LevelDef;
 import neontd.level.Levels;
 import org.junit.jupiter.api.Test;
 
-/** Endlosmodus: Wellenkurve bis 1000, Meisterstufen, Geld- und Zahlenlimits, Fortsetzen nach dem Sieg. */
+/** Endlosmodus: Wellenkurve ohne Deckel, Härte, Meisterstufen, Geld- und Zahlenlimits, Fortsetzen nach dem Sieg. */
 class EndlessTest {
     @Test
     void campaignEndsInVictoryButEndlessContinues() {
@@ -52,9 +52,36 @@ class EndlessTest {
                 assertTrue(g.count > 0 && g.interval > 0);
             }
         }
-        // Welle 1000: noch deutlich unter dem int-Limit, auch für den Titan.
-        int boss = WaveFactory.hp(EnemyType.BOSS, 1000);
-        assertTrue(boss > 100_000_000 && boss < WaveFactory.MAX_HP, "Titan HP in Welle 1000: " + boss);
+        // Kein Deckel mehr: Die Last wächst auch jenseits des int-Bereichs weiter – als Härte, die HP bleiben klein.
+        assertEquals(1.0, WaveFactory.toughness(400), 0.0, "bis ~Welle 500 keine Härte");
+        assertTrue(WaveFactory.toughness(1000) > 1000, "Härte Welle 1000: " + WaveFactory.toughness(1000));
+        assertTrue(WaveFactory.hp(EnemyType.BOSS, 1000) < WaveFactory.MAX_HP, "Titan bleibt im int-Bereich");
+        double prev = 0;
+        for (int wave = 100; wave <= 4000; wave += 50) {
+            double raw = WaveFactory.rawHp(wave);
+            assertTrue(raw > prev || raw >= 1.0e30, "Last wächst weiter (bis zur Rechengrenze), Welle " + wave);
+            prev = raw;
+            assertTrue(WaveFactory.baseHp(wave) * WaveFactory.toughness(wave) >= raw * 0.999
+                    || raw >= 1.0e30, "HP × Härte = Last, Welle " + wave);
+        }
+    }
+
+    @Test
+    void toughnessDividesDamageAndLateWavesStayDeadly() {
+        World w = new World(Levels.serpentine(), SimListener.NONE);
+        w.enableEndless();
+        int idx = 799; // Welle 800
+        WaveDef d = w.waveAt(idx);
+        assertNotNull(d);
+        double tough = WaveFactory.toughness(idx + 1);
+        assertTrue(tough > 1, "Welle 800 hat Härte");
+        Enemy e = new Enemy(1, EnemyType.BLOCK, 0, idx, 1_000_000, 0);
+        e.toughness = tough;
+        w.enemies.add(e);
+        w.damage(e, Tower.MAX_DAMAGE, null);
+        int expected = (int) Math.round(Tower.MAX_DAMAGE / tough);
+        assertEquals(1_000_000 - expected, e.hp, "Treffer durch die Härte geteilt");
+        assertTrue(e.hp > 0, "ein maximaler Treffer tötet in Welle 800 keinen Block mehr");
     }
 
     @Test
@@ -75,7 +102,7 @@ class EndlessTest {
             double rs = WaveFactory.rewardScale(wave);
             assertTrue(rs >= prev, "Prämienfaktor steigt");
             prev = rs;
-            double hpFactor = (double) WaveFactory.baseHp(wave) / WaveFactory.baseHp(20);
+            double hpFactor = WaveFactory.rawHp(wave) / WaveFactory.rawHp(20);
             assertTrue(rs < hpFactor, "Prämie wächst langsamer als HP bei Welle " + wave);
         }
     }

@@ -6,7 +6,10 @@ import neontd.level.Levels;
  * Kein Test, sondern ein Messwerkzeug zum Kalibrieren des Endlosmodus: Ein Bot spielt Level 1 im Endlosmodus
  * und gibt in Abständen Kennzahlen aus.
  *
- * <pre>java -cp core/build/classes/java/main:core/build/classes/java/test neontd.sim.EndlessProbe [bisWelle] [schritt]</pre>
+ * <p>Optional ein Schadensfaktor (wie Forschung, nur stärker), um einen deutlich besseren Spieler als den Bot
+ * nachzustellen.
+ *
+ * <pre>java -cp core/build/classes/java/main:core/build/classes/java/test neontd.sim.EndlessProbe [bisWelle] [schritt] [schaden]</pre>
  */
 public final class EndlessProbe {
     private EndlessProbe() {
@@ -16,6 +19,11 @@ public final class EndlessProbe {
         int target = args.length > 0 ? Integer.parseInt(args[0]) : 200;
         int every = args.length > 1 ? Integer.parseInt(args[1]) : 25;
         World w = new World(Levels.serpentine(), SimListener.NONE);
+        if (args.length > 2) {
+            Perks p = new Perks();
+            p.damage = Double.parseDouble(args[2]);
+            w.setPerks(p);
+        }
         w.enableEndless();
         AutoPlayer bot = new AutoPlayer(w, true, 40, null);
         int step = 0;

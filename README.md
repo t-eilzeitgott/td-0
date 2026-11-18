@@ -44,7 +44,7 @@ cleane Oberfläche. Die gesamte Spiellogik ist in **Java** geschrieben und läuf
   auf, das Wellen-Ende feiert an der Basis. Fester Simulationsschritt mit interpolierter Darstellung, allokationsfreie
   Partikel – auf 120-Hz-Displays läuft jedes Bild mit.
 - **Wellen wie bei Bloons TD**: Welle manuell (auch früher) starten, Tempo 1×/2×/3× (Endlos 5×), Auto-Start, Pause.
-- **Endlosmodus bis Welle 1000** mit Meisterstufen für alle Upgrades – siehe [Endlosmodus](#endlosmodus).
+- **Endlosmodus ohne Deckel** mit Meisterstufen für alle Upgrades – jeder Lauf endet irgendwann, die Frage ist nur wo; siehe [Endlosmodus](#endlosmodus).
 - **Unterstützen**: unten auf der Startseite eine Kachel „Gefällt dir Neon TD?“, die im Browser ein Sheet im Neon-Look mit dem eingebetteten Ko-fi-Formular öffnet (`index.html`: `#support`, `window.ntdSupport`; Desktop öffnet stattdessen den Link; `app/Support.java`, Link leer = Kachel weg). Freiwillig, ohne Gegenleistung.
 - **Level-Editor** für eigene Strecken, **Speichern und Fortsetzen**, **Cloud-Speicher** über ein privates GitHub-Gist.
 - **Physik-Fundament**: Pfade nach Bogenlänge, Broad-Phase, kontinuierliche Kollision, Zielvorhersage, deterministische
@@ -487,13 +487,17 @@ gewonnen wurde, **ENDLOSMODUS** für einen frischen Start). Dann gilt:
   Schnitt ~40 s; 1000 Wellen sind bei 5× gut zwei Stunden).
 - HP-Zahlen und Preise werden kurz geschrieben (`15K`, `2.3M`).
 
-**Wie das bis Welle 1000 trägt:** Die Lebenspunkte wachsen quadratisch und ab Welle 100 zusätzlich leicht
-exponentiell (Welle 1000: rund 16 Mio. für einen Block, 470 Mio. für einen Titan – noch im `int`-Bereich). Die *Zahl*
-der Gegner ist begrenzt (höchstens ~240 je Welle), damit Bildschirm und Rechenzeit stabil bleiben. Prämien wachsen
-langsamer als die HP (Exponent 0,625), dafür sorgen die Meisterstufen für den Ausgleich. Geld, Schaden und Preise sind
-nach oben begrenzt, sodass nichts überlaufen kann. `EndlessProbe` lässt einen einfachen Bot 1000 Wellen spielen:
-Er schafft es gerade eben (Leben 20, Welle 1000 dauert dann ~80 s) – ein menschlicher Spieler mit besserer Strategie
-hat Luft. Ein Test (`EndlessTest`) sichert die Zahlen ab.
+**Wie schwer es wird:** Die Lebenspunkte wachsen quadratisch und ab Welle 100 zusätzlich exponentiell – mit einer
+Rate, die selbst weiter steigt (1 % je Welle ab Welle 100, je Welle 0,002 Prozentpunkte mehr). Ein Block hat in Welle 300
+rund 180K, in Welle 500 rund 12 Mio., in Welle 1000 rund 4 Bio. Lebenspunkte. Was über 10 Mio. hinausgeht, wird als
+**Härte** geführt: Jeder Treffer wird durch diesen Faktor geteilt, angezeigt wird die volle Last. So läuft nichts über
+den `int`-Bereich, und es gibt keinen Deckel mehr (bis v3.4 kappten die HP ab etwa Welle 1150 bei 1 Mrd. – ein voll
+ausgebauter Turm traf dann alles tödlich, und es ging praktisch unbegrenzt weiter). Weil Meisterstufen und Schaden je
+Treffer begrenzt sind, endet jeder Lauf irgendwann. Die *Zahl* der Gegner ist begrenzt (höchstens ~240 je Welle),
+Prämien wachsen langsamer als die Last (Exponent 0,625). `EndlessProbe` lässt einen einfachen Bot spielen
+(`… EndlessProbe [bisWelle] [schritt] [schadensfaktor]`): Der Bot fällt um Welle 470, mit 30-fachem Schaden um Welle
+740, selbst mit 1000-fachem Schaden vor Welle 1000. Die höchste Stufe der Errungenschaft ENDLOS-LEGENDE liegt deshalb bei
+Welle 750. `EndlessTest` sichert die Zahlen ab.
 
 ## Speichern, Fortsetzen und Cloud
 

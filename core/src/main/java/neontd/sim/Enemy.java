@@ -14,6 +14,11 @@ public final class Enemy {
     public final int reward;
 
     public int hp;
+    /**
+     * Härte (Endlosmodus, sehr späte Wellen): Jeder Treffer wird durch diesen Faktor geteilt, die tatsächliche Last ist
+     * {@code hp * toughness}. 1 bei allen normalen Wellen.
+     */
+    public double toughness = 1;
     public double dist;
     public double x;
     public double y;
@@ -72,6 +77,11 @@ public final class Enemy {
 
     public double speed() {
         return stunTimer > 0 ? 0 : baseSpeed * slowFactor;
+    }
+
+    /** Lebenspunkte inklusive Härte (für Anzeigen). */
+    public double effectiveHp() {
+        return toughness == 1 ? hp : hp * toughness;
     }
 
     public boolean targetable() {

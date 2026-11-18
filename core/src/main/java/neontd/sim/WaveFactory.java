@@ -8,12 +8,13 @@ import neontd.math.Mathx;
  * Erzeugt Wellen nach einer festen Kurve – für eigene Level, als Grundlage der handgebauten und für den
  * Endlosmodus.
  *
- * <p>Damit die Kurve bis Welle 1000 trägt, gilt: Die Lebenspunkte wachsen quadratisch, ab Welle 100 zusätzlich
- * leicht exponentiell (Welle 1000: ca. 16 Mio. für einen Block, ca. 470 Mio. für einen Titan – noch im int-Bereich,
- * darüber wird bei {@link #MAX_HP} gekappt). Die <i>Anzahl</i> der Gegner ist nach oben begrenzt (Bildschirm und
- * Rechenzeit), und die Belohnung pro Abschuss wächst langsamer als die Lebenspunkte – dafür bringen die
- * Meisterstufen der Türme (siehe {@link UpgradeTrack}) den Ausgleich. Ein Bot mit einfacher Strategie schafft die
- * 1000 Wellen gerade eben (siehe {@code EndlessProbe} und {@code EndlessTest}).
+ * <p>Endlosmodus: Die Lebenspunkte wachsen quadratisch, ab Welle 100 zusätzlich exponentiell mit steigender Rate
+ * (Welle 300: ~180K für einen Block, Welle 500: ~12 Mio., Welle 1000: ~4 Bio.). Was über {@link #HP_SPLIT} hinausgeht,
+ * wird als {@link #toughness Härte} geführt, damit die int-Lebenspunkte nie überlaufen und es trotzdem keinen Deckel
+ * gibt. Die <i>Anzahl</i> der Gegner ist nach oben begrenzt (Bildschirm und Rechenzeit), und die Belohnung pro
+ * Abschuss wächst langsamer als die Last. Weil die Meisterstufen der Türme (siehe {@link UpgradeTrack}) und der
+ * Schaden je Treffer begrenzt sind, endet jeder Lauf irgendwann: Der einfache Bot fällt um Welle 470, ein Bot mit
+ * 30-fachem Schaden um Welle 740, selbst mit 1000-fachem Schaden vor Welle 1000 (siehe {@code EndlessProbe}).
  */
 public final class WaveFactory {
     /** Ab dieser Welle (1-basiert) greifen Beschleunigung und Belohnungs-Skalierung des Endlosmodus. */
@@ -23,9 +24,15 @@ public final class WaveFactory {
 
     /** Exponent der Prämien-Skalierung in Sechzehnteln (10/16 = 0,625). */
     private static final int REWARD_SIXTEENTHS = 10;
-    /** Ab dieser Welle wachsen die Lebenspunkte zusätzlich um {@link #LATE_GROWTH} pro Welle (exponentiell). */
+    /** Ab dieser Welle wachsen die Lebenspunkte zusätzlich exponentiell, mit von Welle zu Welle steigender Rate. */
     private static final int LATE_FROM = 100;
-    private static final double LATE_GROWTH = 0.005;
+    /** Wachstum je Welle ab {@link #LATE_FROM}: {@code LATE_GROWTH + LATE_RAMP * (Welle - LATE_FROM)}. */
+    static final double LATE_GROWTH = 0.010;
+    static final double LATE_RAMP = 0.00002;
+    /** Oberhalb davon wird die Last nicht mehr als Lebenspunkte, sondern als {@link #toughness Härte} geführt. */
+    static final double HP_SPLIT = 10_000_000;
+    /** Rechengrenze für die rohe Last (weit jenseits dessen, was Türme je schaffen). */
+    private static final double RAW_LIMIT = 1.0e30;
 
     private WaveFactory() {
     }
@@ -43,14 +50,34 @@ public final class WaveFactory {
         return r;
     }
 
-    /** Basis-Lebenspunkte eines Standard-Gegners in Welle {@code wave} (1-basiert). */
-    public static int baseHp(int wave) {
+    /**
+     * Ungekappte Last eines Standard-Gegners in Welle {@code wave} (1-basiert): quadratisch, ab Welle 100 zusätzlich
+     * exponentiell mit wachsender Rate (1 % je Welle, je Welle 0,002 Prozentpunkte mehr). Nur Multiplikationen,
+     * damit JVM und Browser bitgleich rechnen.
+     */
+    public static double rawHp(int wave) {
         double w = wave - 1;
         double v = 10 * (1 + 0.21 * w + 0.0175 * w * w);
-        for (int i = LATE_FROM; i < wave && v < MAX_HP; i++) {
-            v *= 1 + LATE_GROWTH;
+        for (int i = LATE_FROM; i < wave && v < RAW_LIMIT; i++) {
+            v *= 1 + LATE_GROWTH + LATE_RAMP * (i - LATE_FROM);
         }
-        return clampHp(v);
+        return Math.min(v, RAW_LIMIT);
+    }
+
+    /**
+     * Härte der Gegner in Welle {@code wave}: Jeder Treffer wird durch diesen Faktor geteilt. 1 bis etwa Welle 500,
+     * danach wächst die Last als Härte weiter, sodass die Lebenspunkte im int-Bereich bleiben und trotzdem kein
+     * Deckel entsteht (früher: ab ~Welle 1150 kappten die HP bei 1 Mrd. und jeder ausgebaute Turm traf tödlich).
+     */
+    public static double toughness(int wave) {
+        double v = rawHp(wave);
+        return v > HP_SPLIT ? v / HP_SPLIT : 1;
+    }
+
+    /** Basis-Lebenspunkte eines Standard-Gegners in Welle {@code wave} (1-basiert), ohne die {@link #toughness Härte}. */
+    public static int baseHp(int wave) {
+        double v = rawHp(wave);
+        return clampHp(v > HP_SPLIT ? HP_SPLIT : v);
     }
 
     public static int hp(EnemyType type, int wave) {
@@ -80,7 +107,7 @@ public final class WaveFactory {
         if (wave < ENDLESS_FROM) {
             return 1;
         }
-        double x = (double) baseHp(wave) / baseHp(ENDLESS_FROM - 1);
+        double x = rawHp(wave) / rawHp(ENDLESS_FROM - 1);
         return powSixteenths(x, REWARD_SIXTEENTHS);
     }
 

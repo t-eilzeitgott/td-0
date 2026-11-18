@@ -33,6 +33,7 @@ import neontd.sim.Tower;
 import neontd.sim.TowerType;
 import neontd.sim.UpgradeTrack;
 import neontd.sim.WaveDef;
+import neontd.sim.WaveFactory;
 import neontd.sim.World;
 import neontd.sim.WorldSnapshot;
 import neontd.ui.Button;
@@ -2373,6 +2374,7 @@ public final class GameScene extends Scene {
                 Gfx.ALIGN_LEFT, true);
         g.text("Bonus +" + Fmt.compact(next.bonus), x + w - pad, y + pad + 8 * u, 12 * u, Theme.MONEY, Gfx.ALIGN_RIGHT, true);
         int rows = Math.min(next.groups.size(), 5);
+        double tough = WaveFactory.toughness(world.waveIndex + 1);
         double top = y + pad + 28 * u;
         double rowH = Math.min(36 * u, (y + h - pad - top) / Math.max(1, rows));
         for (int i = 0; i < rows; i++) {
@@ -2381,7 +2383,8 @@ public final class GameScene extends Scene {
             int c = Theme.enemyColor(gr.hp);
             EnemyArt.drawIcon(g, gr.type, x + pad + 16 * u, cy, Math.min(13 * u, rowH * 0.4), c);
             g.text(gr.count + "× " + gr.type.label, x + pad + 40 * u, cy, 14 * u, Theme.TEXT, Gfx.ALIGN_LEFT, true);
-            g.text("HP " + HpLabel.format(gr.hp), x + w - pad, cy, 13 * u, c, Gfx.ALIGN_RIGHT, true);
+            g.text("HP " + (tough == 1 ? HpLabel.format(gr.hp) : HpLabel.format(gr.hp * tough)), x + w - pad, cy,
+                    13 * u, c, Gfx.ALIGN_RIGHT, true);
         }
     }
 

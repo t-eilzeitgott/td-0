@@ -74,7 +74,7 @@ public final class Achievements {
         fam(Kind.STREAK, "DRANBLEIBER", "Spiele {n} Tage in Folge", 0xFF8A00,
                 new int[] {3, 7, 30, 100}, new int[] {20, 60, 200, 600}),
         fam(Kind.BEST_ENDLESS, "ENDLOS-LEGENDE", "Erreiche Welle {n} im Endlosmodus", 0xFF5470,
-                new int[] {50, 100, 250, 500, 1000}, new int[] {20, 50, 120, 300, 800}),
+                new int[] {50, 100, 250, 500, 750}, new int[] {20, 50, 120, 300, 800}),
         fam(Kind.PLAYER_LEVEL, "AUFSTEIGER", "Erreiche Spielerlevel {n}", 0xFFFFFF,
                 new int[] {5, 10, 25, 50, 100}, new int[] {10, 30, 100, 250, 600}),
         fam(Kind.TOWERS_OWNED, "WAFFENKAMMER", "Besitze {n} Elite-Türme", 0xFF5A1F,

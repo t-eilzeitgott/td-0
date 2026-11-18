@@ -68,6 +68,7 @@ public final class World {
     public boolean autoStart;
     /** Dauerhafte Boni aus dem Shop; vor dem ersten Turm setzen (siehe {@link #setPerks}). */
     public Perks perks = Perks.NONE;
+    private double[] toughCache;
     /** Endlosmodus: Nach der letzten festen Welle kommen immer weitere, es gibt keinen Sieg mehr. */
     public boolean endless;
 
@@ -250,6 +251,32 @@ public final class World {
             waves.add(level.buildWave(waves.size() + 1));
         }
         return waves.get(i);
+    }
+
+    /** Härte der Gegner einer Welle (0-basierter Index), zwischengespeichert. */
+    private double toughnessOf(int waveIdx) {
+        if (waveIdx + 1 < WaveFactory.ENDLESS_FROM) {
+            return 1;
+        }
+        if (toughCache == null || waveIdx >= toughCache.length) {
+            double[] n = new double[Math.max(waveIdx + 1, toughCache == null ? 64 : toughCache.length * 2)];
+            if (toughCache != null) {
+                System.arraycopy(toughCache, 0, n, 0, toughCache.length);
+            }
+            toughCache = n;
+        }
+        if (toughCache[waveIdx] == 0) {
+            toughCache[waveIdx] = WaveFactory.toughness(waveIdx + 1);
+        }
+        return toughCache[waveIdx];
+    }
+
+    /** Schaden in Turm-Einheiten in Lebenspunkte umrechnen (teilt durch die Härte, kann bei sehr harten Gegnern 0 sein). */
+    private static int toHp(Enemy e, int dealt) {
+        if (e.toughness == 1) {
+            return dealt;
+        }
+        return Mathx.roundToInt(dealt / e.toughness);
     }
 
     private void ensureWaveCapacity(int n) {
@@ -722,6 +749,7 @@ public final class World {
 
     private Enemy addEnemy(EnemyType type, int pathIndex, int wave, int hp, double dist, int reward) {
         Enemy e = new Enemy(nextId++, type, pathIndex, wave, hp, dist, reward);
+        e.toughness = toughnessOf(wave);
         if (level.speedMul != 1) {
             e.baseSpeed = type.speed * level.speedMul;
         }
@@ -803,7 +831,7 @@ public final class World {
         }
         if (e.dotTimer > 0) {
             e.dotTimer -= STEP;
-            e.dotAcc += e.dotDps * STEP;
+            e.dotAcc += e.dotDps * STEP / e.toughness;
             if (e.dotAcc >= 1) {
                 int d = (int) e.dotAcc;
                 e.dotAcc -= d;
@@ -1582,17 +1610,17 @@ public final class World {
         if (e.vulnTimer > 0) {
             a *= 1 + Math.max(Special.VULN_BONUS, e.vulnBonus);
         }
-        if (e.type == EnemyType.ARMORED && amount < e.maxHp * EnemyType.ARMOR_THRESHOLD && !pierceArmor) {
+        if (e.type == EnemyType.ARMORED && amount < e.maxHp * e.toughness * EnemyType.ARMOR_THRESHOLD && !pierceArmor) {
             a *= EnemyType.ARMOR_FACTOR;
         }
         int dealt = a >= Tower.MAX_DAMAGE ? Tower.MAX_DAMAGE : Math.max(1, Mathx.roundToInt(a));
         if (pierceArmor && e.shield > 0) {
-            e.hp -= dealt;
+            e.hp -= toHp(e, dealt);
             if (e.shieldMax > 0) {
                 e.shieldDelay = EnemyType.SHIELD_DELAY;
             }
         } else {
-            hurt(e, dealt);
+            hurt(e, toHp(e, dealt));
         }
         e.hitFlash = 0.12;
         if (src != null) {
@@ -1625,7 +1653,10 @@ public final class World {
         }
     }
 
-    /** Zieht Schaden erst vom Schild, dann von den Lebenspunkten ab (und hält das Schild vom Aufladen ab). */
+    /**
+     * Zieht Schaden (in Lebenspunkten, also schon durch die Härte geteilt) erst vom Schild, dann von den Lebenspunkten
+     * ab (und hält das Schild vom Aufladen ab).
+     */
     private void hurt(Enemy e, int dealt) {
         if (e.shield > 0) {
             int s = Math.min(e.shield, dealt);
