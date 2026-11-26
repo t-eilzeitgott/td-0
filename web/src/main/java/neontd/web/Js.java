@@ -68,6 +68,12 @@ final class Js {
     @JSBody(params = {"canvas", "id"}, script = "try { canvas.setPointerCapture(id); } catch (e) {}")
     static native void capturePointer(HTMLCanvasElement canvas, int id);
 
+    @JSBody(params = {}, script = "return window.__ntdLang || null;")
+    static native String language();
+
+    @JSBody(params = {"lang"}, script = "if (window.ntdSetLang) { window.ntdSetLang(lang); }")
+    static native void languageChanged(String lang);
+
     @JSBody(params = {}, script = "return window.innerWidth;")
     static native double innerWidth();
 

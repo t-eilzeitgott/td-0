@@ -46,6 +46,7 @@ cleane Oberfläche. Die gesamte Spiellogik ist in **Java** geschrieben und läuf
 - **Wellen wie bei Bloons TD**: Welle manuell (auch früher) starten, Tempo 1×/2×/3× (Endlos 5×), Auto-Start, Pause.
 - **Endlosmodus ohne Deckel** mit Meisterstufen für alle Upgrades – jeder Lauf endet irgendwann, die Frage ist nur wo; siehe [Endlosmodus](#endlosmodus).
 - **Unterstützen**: unten auf der Startseite eine Kachel „Gefällt dir Neon TD?“, die im Browser ein Sheet im Neon-Look mit dem eingebetteten Ko-fi-Formular öffnet (`index.html`: `#support`, `window.ntdSupport`; Desktop öffnet stattdessen den Link; `app/Support.java`, Link leer = Kachel weg). Freiwillig, ohne Gegenleistung.
+- **Deutsch und Englisch**: Die Sprache folgt dem Gerät (Deutsch für `de`, sonst Englisch), `?lang=en`/`?lang=de` setzt sie, umschalten unter *Einstellungen → Sprache* (sofort, ohne Neustart). Die Texte stehen im Code auf Deutsch; `app/I18n.java` übersetzt sie beim Zeichnen über das Wörterbuch `app/I18nDict.java` (Paare Deutsch/Englisch, `{0}` … für Zahlen und Namen).
 - **Level-Editor** für eigene Strecken, **Speichern und Fortsetzen**, **Cloud-Speicher** über ein privates GitHub-Gist.
 - **Physik-Fundament**: Pfade nach Bogenlänge, Broad-Phase, kontinuierliche Kollision, Zielvorhersage, deterministische
   Simulation (siehe [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)).

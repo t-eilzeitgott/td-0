@@ -82,7 +82,7 @@ public final class Fmt {
     public static String one(double v) {
         long t = Math.round(v * 10);
         long a = Math.abs(t);
-        return (t < 0 ? "-" : "") + (a / 10) + "," + (a % 10);
+        return (t < 0 ? "-" : "") + (a / 10) + (neontd.app.I18n.english() ? "." : ",") + (a % 10);
     }
 
     /** Punkte mit Tausenderpunkten: 248310 → "248.310". */
@@ -94,7 +94,7 @@ public final class Fmt {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < d.length(); i++) {
             if (i > 0 && (d.length() - i) % 3 == 0) {
-                sb.append('.');
+                sb.append(neontd.app.I18n.english() ? ',' : '.');
             }
             sb.append(d.charAt(i));
         }

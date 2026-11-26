@@ -271,13 +271,13 @@ final class CanvasGfx implements Gfx {
             ctx.setTextAlign(align == ALIGN_CENTER ? "center" : (align == ALIGN_RIGHT ? "right" : "left"));
             appliedAlign = align;
         }
-        ctx.fillText(s, x, y);
+        ctx.fillText(neontd.app.I18n.tr(s), x, y);
     }
 
     @Override
     public double textWidth(String s, double size, boolean bold) {
         applyFont(size, bold);
-        return ctx.measureText(s).getWidth();
+        return ctx.measureText(neontd.app.I18n.tr(s)).getWidth();
     }
 
     // ---------------------------------------------------------------------------------------- Farben

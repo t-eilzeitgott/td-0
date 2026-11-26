@@ -162,6 +162,11 @@ public final class DesktopMain {
         final neontd.save.Http http = new JavaHttp();
         App app = new App(new Platform() {
             @Override
+            public String language() {
+                return "de".equals(java.util.Locale.getDefault().getLanguage()) ? "de" : "en";
+            }
+
+            @Override
             public KeyValueStore store() {
                 return store;
             }

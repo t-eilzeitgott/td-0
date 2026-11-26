@@ -241,6 +241,7 @@ public final class Java2DGfx implements Gfx {
 
     @Override
     public void text(String s, double x, double y, double size, int color, int align, boolean bold) {
+        s = neontd.app.I18n.tr(s);
         applyComposite(color);
         g2.setColor(rgbColor(color));
         Font f = font(size, bold);
@@ -254,6 +255,6 @@ public final class Java2DGfx implements Gfx {
 
     @Override
     public double textWidth(String s, double size, boolean bold) {
-        return font(size, bold).getStringBounds(s, FRC).getWidth();
+        return font(size, bold).getStringBounds(neontd.app.I18n.tr(s), FRC).getWidth();
     }
 }

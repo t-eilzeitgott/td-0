@@ -643,7 +643,7 @@ public abstract class PanelScene extends Scene {
     /** Einfacher Zeilenumbruch auf höchstens {@code maxW} Breite. */
     protected List<String> wrap(Gfx g, String s, double size, double maxW) {
         List<String> out = new ArrayList<>();
-        String[] words = s.split(" ");
+        String[] words = neontd.app.I18n.tr(s).split(" ");
         StringBuilder line = new StringBuilder();
         for (String w : words) {
             String t = line.length() == 0 ? w : line + " " + w;

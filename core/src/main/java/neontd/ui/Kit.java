@@ -226,7 +226,7 @@ public final class Kit {
 
     /** Mehrzeiliger Text (umbrochen auf {@code maxW}). @return Höhe */
     public static double paragraph(Gfx g, String s, double x, double y, double maxW, double size, int color, double u) {
-        String[] words = s.split(" ");
+        String[] words = neontd.app.I18n.tr(s).split(" ");
         StringBuilder line = new StringBuilder();
         double lh = size * 1.42;
         double yy = y + size * 0.6;

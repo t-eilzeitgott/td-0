@@ -321,7 +321,7 @@ public final class InstallScene extends Scene {
         double space = g.textWidth(" ", fs, false);
         double cx = 0;
         int line = 0;
-        for (String raw : s.split(" ")) {
+        for (String raw : neontd.app.I18n.tr(s).split(" ")) {
             if (raw.isEmpty()) {
                 continue;
             }
@@ -366,7 +366,7 @@ public final class InstallScene extends Scene {
     private static List<String> wrapPlain(Gfx g, String s, double fs, double maxW) {
         List<String> lines = new ArrayList<>();
         StringBuilder cur = new StringBuilder();
-        for (String word : s.split(" ")) {
+        for (String word : neontd.app.I18n.tr(s).split(" ")) {
             String test = cur.length() == 0 ? word : cur + " " + word;
             if (cur.length() > 0 && g.textWidth(test, fs, false) > maxW) {
                 lines.add(cur.toString());

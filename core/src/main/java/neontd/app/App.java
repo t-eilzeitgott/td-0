@@ -47,6 +47,8 @@ public final class App {
 
     public App(Platform platform) {
         this.platform = platform;
+        String lang = platform.store().get(I18n.KEY);
+        I18n.set(lang != null ? lang : platform.language());
         this.saves = new SaveStore(platform.store(), platform::nowMillis);
         this.levels = new LevelStore(platform.store(), platform::nowMillis);
         this.progress = saves.loadProgress();
@@ -61,6 +63,13 @@ public final class App {
     }
 
     /** Setzt Spielerlevel und XP zurück (Einstellungen). */
+    /** Stellt die Sprache um ("de" oder "en") und merkt sie sich. */
+    public void setLanguage(String lang) {
+        I18n.set(lang);
+        platform.store().put(I18n.KEY, I18n.lang());
+        platform.languageChanged(I18n.lang());
+    }
+
     public void resetPlayerLevel() {
         progress.resetPlayerLevel(platform.nowMillis());
         commitProgress();

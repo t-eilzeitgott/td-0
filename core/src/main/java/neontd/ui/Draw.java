@@ -210,6 +210,7 @@ public final class Draw {
     /** Text in voller Größe; was nicht in {@code maxW} passt, wird mit „…“ abgeschnitten. */
     public static void cut(Gfx g, String s, double x, double y, double size, double maxW, int color, int align,
                            boolean bold) {
+        s = neontd.app.I18n.tr(s);
         if (g.textWidth(s, size, bold) <= maxW) {
             g.text(s, x, y, size, color, align, bold);
             return;

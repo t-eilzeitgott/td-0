@@ -75,6 +75,15 @@ public interface Platform {
         done.accept(false);
     }
 
+    /** Sprache des Geräts bzw. Browsers ("de" oder "en"); {@code null} = Deutsch (Tests). */
+    default String language() {
+        return null;
+    }
+
+    /** Die Sprache wurde im Spiel umgestellt (z. B. um Texte außerhalb der Zeichenfläche nachzuziehen). */
+    default void languageChanged(String lang) {
+    }
+
     /** Kurzbeschreibung von Gerät und Umgebung für das Login-Log (z. B. "iPhone · Safari · App"). */
     default String describe() {
         return "";

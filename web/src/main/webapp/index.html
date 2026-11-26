@@ -146,6 +146,39 @@
 <noscript><p style="color:#0ff;font:16px sans-serif;position:fixed;top:40%;width:100%;text-align:center;z-index:11">
 Neon TD braucht JavaScript. Ein Spiel von <a href="https://talfahrt.dev/" style="color:#0ff">talfahrt.dev</a>.</p></noscript>
 <script>
+  (function () {
+    var lang = null;
+    try {
+      var q = new URLSearchParams(location.search).get('lang');
+      if (q === 'de' || q === 'en') { localStorage.setItem('neontd.lang', q); }
+      lang = localStorage.getItem('neontd.lang');
+    } catch (e) {}
+    if (lang !== 'de' && lang !== 'en') {
+      lang = 'en';
+      var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+      for (var i = 0; i < list.length; i++) {
+        var p = String(list[i] || '').slice(0, 2).toLowerCase();
+        if (p === 'de' || p === 'en') { lang = p; break; }
+      }
+    }
+    var texts = {
+      de: { title: 'Einen Kaffee?', text: 'Neon TD bleibt kostenlos. Ein Kaffee hilft beim Weiterbauen.', close: 'Schließen', wait: 'Ko-fi lädt …', ext: 'Auf ko-fi.com öffnen ↗', by: 'Ein Spiel von ' },
+      en: { title: 'A coffee?', text: 'Neon TD stays free. A coffee helps keep it going.', close: 'Close', wait: 'Ko-fi loading …', ext: 'Open on ko-fi.com ↗', by: 'A game by ' }
+    };
+    window.ntdSetLang = function (l) {
+      var t = texts[l] || texts.de;
+      window.__ntdLang = l;
+      document.documentElement.lang = l;
+      var root = document.getElementById('support');
+      root.querySelector('#support-title').textContent = t.title;
+      root.querySelector('.head p').textContent = t.text;
+      root.querySelector('.x').setAttribute('aria-label', t.close);
+      root.querySelector('.wait').lastChild.textContent = t.wait;
+      root.querySelector('.ext').textContent = t.ext;
+      root.querySelector('.by').firstChild.textContent = t.by;
+    };
+    window.ntdSetLang(lang);
+  })();
   // „App installieren“ (Android/Chromium): Das Ereignis kommt oft schon beim Laden – hier abfangen, das Spiel holt es
   // sich später für seinen eigenen Knopf.
   window.__ntdInstall = { deferred: null, installed: false };

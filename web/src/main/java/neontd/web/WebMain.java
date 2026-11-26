@@ -72,12 +72,22 @@ public final class WebMain {
 
             @Override
             public void prompt(String title, String initial, Consumer<String> result) {
-                result.accept(Js.prompt(title, initial == null ? "" : initial));
+                result.accept(Js.prompt(neontd.app.I18n.tr(title), initial == null ? "" : initial));
+            }
+
+            @Override
+            public String language() {
+                return Js.language();
+            }
+
+            @Override
+            public void languageChanged(String lang) {
+                Js.languageChanged(lang);
             }
 
             @Override
             public void copyText(String text, Consumer<Boolean> done) {
-                Js.copy(text, ok -> done.accept(ok));
+                Js.copy(neontd.app.I18n.tr(text), ok -> done.accept(ok));
             }
 
             @Override
@@ -97,7 +107,7 @@ public final class WebMain {
 
             @Override
             public neontd.platform.TextInput createTextInput(String placeholder, int maxLength, Runnable onSubmit) {
-                final org.teavm.jso.JSObject el = Js.createInput(placeholder, maxLength, onSubmit::run);
+                final org.teavm.jso.JSObject el = Js.createInput(neontd.app.I18n.tr(placeholder), maxLength, onSubmit::run);
                 return new neontd.platform.TextInput() {
                     @Override
                     public void place(double x, double y, double w, double h, double fontSize, double alpha) {

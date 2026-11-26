@@ -20,6 +20,7 @@ public final class SettingsScene extends PanelScene {
     private static final String PROFILE = "profile";
     private static final String CREDITS = "credits";
     private static final String INSTALL = "install";
+    private static final String LANGUAGE = "language";
 
     public SettingsScene(App app) {
         super(app, "Einstellungen", Theme.ACCENT);
@@ -60,6 +61,11 @@ public final class SettingsScene extends PanelScene {
                     Icon.PLUS, Theme.ACCENT, Theme.TEXT, INSTALL, false);
         }
         y += Kit.SECTION_GAP * u;
+        y += Kit.section(g, "Sprache", null, 0, x, y, w, u);
+        y += row(g, x, y, w, u, neontd.app.I18n.english() ? "English" : "Deutsch",
+                neontd.app.I18n.english() ? "Tap for Deutsch" : "Tippen für English", Icon.FLAG, Theme.CYAN, Theme.TEXT,
+                LANGUAGE, false);
+        y += Kit.SECTION_GAP * u;
         y += Kit.section(g, "Zurücksetzen", null, 0, x, y, w, u);
         y += row(g, x, y, w, u, "Spielerlevel zurücksetzen",
                 "Level " + p.level() + " und XP auf 0 – Medaillen, Shop und Aufgaben bleiben", Icon.UNDO,
@@ -82,6 +88,8 @@ public final class SettingsScene extends PanelScene {
     protected void onTap(Object tag) {
         if (PROFILE.equals(tag)) {
             app.goTo(new ProfileScene(app));
+        } else if (LANGUAGE.equals(tag)) {
+            app.setLanguage(neontd.app.I18n.english() ? "de" : "en");
         } else if (INSTALL.equals(tag)) {
             app.goTo(new InstallScene(app, false));
         } else if (RESET_LEVEL.equals(tag)) {
